@@ -190,6 +190,8 @@ export function PlotArea({
             categoryColors={categoryColors}
             colorByCol={colorByCol}
             boxGap={vis.boxGap}
+            widthScale={vis.plotWidthPct / 100}
+            heightScale={vis.plotHeightPct / 100}
             showCompPie={vis.showCompPie}
             plotStyle={vis.plotStyle}
             barOpacity={vis.barOpacity}
@@ -279,6 +281,8 @@ const FacetTrio = memo(function FacetTrio({
       categoryColors,
       colorByCol,
       boxGap: vis.boxGap,
+      widthScale: vis.plotWidthPct / 100,
+      heightScale: vis.plotHeightPct / 100,
       showCompPie: vis.showCompPie,
       plotStyle: vis.plotStyle,
       barOpacity: vis.barOpacity,

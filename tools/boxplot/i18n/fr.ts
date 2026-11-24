@@ -75,6 +75,8 @@ const fr: Record<BoxplotKey, string> = {
   "boxplot.ctrl.auto": "auto",
   "boxplot.ctrl.yScale": "Échelle Y",
   "boxplot.ctrl.linear": "Linéaire",
+  "boxplot.ctrl.plotWidth": "Largeur du graphique",
+  "boxplot.ctrl.plotHeight": "Hauteur du graphique",
   "boxplot.ctrl.groupLabelAngle": "Angle des étiquettes de groupe",
   "boxplot.ctrl.tickFontSize": "Taille du texte",
   "boxplot.steps.aes.group": "Groupe (axe X)",

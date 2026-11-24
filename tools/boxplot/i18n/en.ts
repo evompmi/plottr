@@ -92,6 +92,8 @@ const en = {
   "boxplot.ctrl.auto": "auto",
   "boxplot.ctrl.yScale": "Y scale",
   "boxplot.ctrl.linear": "Linear",
+  "boxplot.ctrl.plotWidth": "Plot width",
+  "boxplot.ctrl.plotHeight": "Plot height",
   "boxplot.ctrl.groupLabelAngle": "Group label angle",
   "boxplot.ctrl.tickFontSize": "Text size",
 

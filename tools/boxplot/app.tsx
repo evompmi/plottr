@@ -80,6 +80,9 @@ const VIS_INIT_BOXPLOT = {
   boxOutlineColor: "#000000",
   boxWidth: 70,
   boxGap: 0,
+  // Plot-area size, as % of the automatic size (100 = default).
+  plotWidthPct: 100,
+  plotHeightPct: 100,
   pointSize: 2.5,
   showPoints: true,
   markOutliers: true,

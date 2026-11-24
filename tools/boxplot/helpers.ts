@@ -408,6 +408,8 @@ export interface BoxplotVis {
   boxOutlineColor: string;
   boxWidth: number;
   boxGap: number;
+  plotWidthPct: number;
+  plotHeightPct: number;
   pointSize: number;
   showPoints: boolean;
   markOutliers: boolean;
@@ -575,6 +577,9 @@ export interface ChartProps {
   categoryColors?: Record<string, string>;
   colorByCol: number;
   boxGap: number;
+  // Plot-area size multipliers (1 = default), in screen terms.
+  widthScale?: number;
+  heightScale?: number;
   svgLegend: LegendBlock[] | null;
   showCompPie: boolean;
   plotStyle?: string;

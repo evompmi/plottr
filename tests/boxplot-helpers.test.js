@@ -6,7 +6,8 @@
 // `cellKey(facet, subgroup)`) into the per-key spec map the helper consumes.
 //
 // Also covers `computeChartMargins` (tools/boxplot/layout.ts) — specifically
-// the left-margin reservation for rotated x-labels — and App's data
+// the left-margin reservation for rotated x-labels — `computeBandSizing`'s
+// plot width / height multipliers, and App's data
 // derivations (tools/boxplot/derive.ts): category ordering, group building
 // for the flat plot and facet / subgroup cells, stats-panel sets and cell
 // keys, and the composition-pie counts tables.
@@ -15,6 +16,7 @@ const { suite, test, assert, eq, summary } = require("./harness");
 const {
   mergeSubgroupAnnotations,
   computeChartMargins,
+  computeBandSizing,
   computeBpAnnotationSpec,
   compositionLabel,
   buildCompositionTable,
@@ -837,6 +839,62 @@ test("facet: one table per non-empty facet, groups labelled facet.subgroup.group
     [out[0].facet, out[0].header, out[0].groups],
     ["Day1", "Day.Soil.Genotype", ["Day1.Wet.Col-0", "Day1.Wet.mut"]]
   );
+});
+
+suite("computeBandSizing — plot width / height multipliers");
+
+const bandGroups = (n) => Array.from({ length: n }, (_, i) => ({ name: "g" + i }));
+const band = (extra) =>
+  computeBandSizing({
+    groups: bandGroups(4),
+    subgroups: null,
+    boxGap: 0,
+    isBar: false,
+    hz: false,
+    absA: 0,
+    ...extra,
+  });
+
+test("omitted multipliers keep the automatic size (4 boxes → 400 × 504)", () => {
+  const r = band({});
+  eq(r.catSize, 400);
+  eq(r.valSize, 504);
+  const one = band({ widthScale: 1, heightScale: 1 });
+  eq(one.catSize, 400);
+  eq(one.valSize, 504);
+});
+
+test("vertical: width scales the category axis, height the value axis", () => {
+  const r = band({ widthScale: 1.5, heightScale: 0.5 });
+  eq(r.catSize, 600);
+  eq(r.valSize, 252);
+  eq(band({ isBar: true, heightScale: 2 }).valSize, 840);
+});
+
+test("horizontal: width scales the value axis, height the category axis", () => {
+  const r = band({ hz: true, widthScale: 1.5, heightScale: 0.5 });
+  eq(r.valSize, 756);
+  eq(r.catSize, 200);
+});
+
+test("the 200 px floor scales, so a 1-group plot can still shrink", () => {
+  eq(band({ groups: bandGroups(1) }).catSize, 200);
+  eq(band({ groups: bandGroups(1), widthScale: 0.5 }).catSize, 100);
+});
+
+test("subgroup separator gaps and rotated-label room are not scaled", () => {
+  const subgroups = [
+    { name: "A", startIndex: 0, count: 2 },
+    { name: "B", startIndex: 2, count: 2 },
+  ];
+  const r = band({ subgroups, widthScale: 2 });
+  eq(r.totalGap, 40);
+  eq(r.catSize, 400 * 2 + 40);
+  eq(band({ absA: 45, heightScale: 0.5 }).valSize, 252 + 45 * 0.8);
+});
+
+test("box gap still compacts on top of the width multiplier", () => {
+  eq(band({ boxGap: 50, widthScale: 2 }).catSize, 400);
 });
 
 summary();

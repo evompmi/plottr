@@ -131,6 +131,8 @@ export const BoxplotChart = memo(
       categoryColors: catCols,
       colorByCol: cbc,
       boxGap,
+      widthScale = 1,
+      heightScale = 1,
       svgLegend,
       showCompPie,
       plotStyle = "box",
@@ -240,6 +242,8 @@ export const BoxplotChart = memo(
       isBar,
       hz,
       absA,
+      widthScale,
+      heightScale,
     });
     const {
       vbW,

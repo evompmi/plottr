@@ -151,7 +151,8 @@ export function computeAnnotationPadding(opts: AnnotationPaddingInput): Annotati
 // ── Band sizing ─────────────────────────────────────────────────────────────
 
 // Category-axis size grows linearly with `n` (200 px floor + 100 px / group,
-// scaled by `compact` = 1 − boxGap%). Subgroups inject a fixed 40 px gap
+// scaled by `compact` = 1 − boxGap%, then by the user's width/height
+// multiplier for that axis). Subgroups inject a fixed 40 px gap
 // between adjacent bands, accumulated into `totalGap`. Value-axis size is
 // 420 px for bars / 504 px for box-style; vertical-mode rotated labels add
 // extra width proportional to the angle (mirrors the bottom-margin formula).
@@ -163,6 +164,11 @@ export interface BandSizingInput {
   isBar: boolean;
   hz: boolean;
   absA: number;
+  // User size multipliers for the plot area, in screen terms (1 = default).
+  // `widthScale` always stretches left-to-right and `heightScale`
+  // top-to-bottom, so in horizontal mode they land on the swapped axes.
+  widthScale?: number;
+  heightScale?: number;
 }
 
 export interface BandSizingResult {
@@ -175,12 +181,18 @@ export interface BandSizingResult {
 
 export function computeBandSizing(opts: BandSizingInput): BandSizingResult {
   const { groups, subgroups, boxGap, isBar, hz, absA } = opts;
+  const widthScale = opts.widthScale ?? 1;
+  const heightScale = opts.heightScale ?? 1;
+  const catScale = hz ? heightScale : widthScale;
+  const valScale = hz ? widthScale : heightScale;
   const n = groups.length;
   const compact = (100 - (boxGap != null ? boxGap : 0)) / 100;
   const separatorGap = subgroups && subgroups.length > 1 ? 40 : 0;
   const totalGap = subgroups ? (subgroups.length - 1) * separatorGap : 0;
-  const catSize = Math.max(200, n * 100 * compact) + totalGap;
-  const valSize = (isBar ? 420 : 504) + (hz ? 0 : absA > 0 ? absA * (isBar ? 0.9 : 0.8) : 0);
+  // The 200 px floor scales too, so shrinking a 1–2 group plot still works.
+  const catSize = Math.max(200, n * 100 * compact) * catScale + totalGap;
+  const valSize =
+    (isBar ? 420 : 504) * valScale + (hz ? 0 : absA > 0 ? absA * (isBar ? 0.9 : 0.8) : 0);
   return { n, separatorGap, totalGap, catSize, valSize };
 }
 

@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slice per outcome, laid out a chosen number per row (Chart tile). Slice labels follow the
   segment-label setting; brackets and letters are drawn when every pie sits on one row. The R
   script draws the pies too, with the same brackets or letters.
+- **Group Plot: plot width and height sliders.** Axes & labels now has Plot width and Plot
+  height sliders (50–250 % of the automatic size). Width still grows with the number of
+  groups, the sliders follow the screen in horizontal mode, and in facet mode they size each
+  panel.
 
 ### Fixed
 

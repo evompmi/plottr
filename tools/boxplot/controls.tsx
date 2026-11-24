@@ -637,6 +637,24 @@ export function PlotControls({
                   />
                 </div>
                 <SliderControl
+                  label={tr("boxplot.ctrl.plotWidth")}
+                  value={vis.plotWidthPct}
+                  displayValue={vis.plotWidthPct + " %"}
+                  min={50}
+                  max={250}
+                  step={5}
+                  onChange={sv("plotWidthPct")}
+                />
+                <SliderControl
+                  label={tr("boxplot.ctrl.plotHeight")}
+                  value={vis.plotHeightPct}
+                  displayValue={vis.plotHeightPct + " %"}
+                  min={50}
+                  max={250}
+                  step={5}
+                  onChange={sv("plotHeightPct")}
+                />
+                <SliderControl
                   label={tr("boxplot.ctrl.groupLabelAngle")}
                   value={vis.xLabelAngle}
                   displayValue={vis.xLabelAngle + "°"}

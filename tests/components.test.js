@@ -981,6 +981,21 @@ suite("BoxplotChart");
     });
   });
 
+  test("plot width / height multipliers resize the viewBox by the scaled plot area", function () {
+    const vb = (html) =>
+      html
+        .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
+        .slice(1)
+        .map(Number);
+    const [w0, h0] = vb(renderHtml(BoxplotChart, styleProps({ tickFontSize: 11 })));
+    const [w1, h1] = vb(
+      renderHtml(BoxplotChart, styleProps({ tickFontSize: 11, widthScale: 1.5, heightScale: 0.5 }))
+    );
+    const catSize = Math.max(200, sampleGroups.length * 100);
+    eq(w1 - w0, catSize * 0.5);
+    eq(h1 - h0, -504 * 0.5);
+  });
+
   test("square corners drop the rx radius", function () {
     const rects = boxRects(renderHtml(BoxplotChart, styleProps({ boxCorners: "square" })));
     eq(rects.length, sampleGroups.length);

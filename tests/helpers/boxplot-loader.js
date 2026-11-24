@@ -107,6 +107,7 @@ module.exports = {
   compositionTableCsv: helpers.compositionTableCsv,
   // Pure layout arithmetic (tools/boxplot/layout.ts).
   computeChartMargins: layout.computeChartMargins,
+  computeBandSizing: layout.computeBandSizing,
   // App data derivations (tools/boxplot/derive.ts).
   firstSeenOrder: derive.firstSeenOrder,
   mergeStoredOrder: derive.mergeStoredOrder,
