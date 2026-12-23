@@ -525,6 +525,33 @@ test("pure thousand-grouped `1,000` column is not rewritten", () => {
   assert(!out.commaFixed);
 });
 
+test("three-decimal `0,123` proves a decimal comma, for its column and the file", () => {
+  // No grouped number starts with 0. The second column alone is ambiguous.
+  const text = "WT\tmut\n0,123\t1,456\n-0,789\t2,345";
+  const out = fixDecimalCommas(text, "\t");
+  assert(out.commaFixed);
+  eq(out.count, 4);
+  eq(parseRaw(out.text, "\t").rows, [
+    ["0.123", "1.456"],
+    ["-0.789", "2.345"],
+  ]);
+});
+
+test("more than 3 digits before the comma is a decimal comma", () => {
+  eq(fixDecimalCommas("v\n1234,567\n1,250", ";").text, "v\n1234.567\n1.250");
+});
+
+test("ambiguous columns stay untouched when the file also shows points or grouping", () => {
+  for (const [other, kept] of [
+    ["0.5", "0.5"],
+    ["1,234,567", "1,234,567"],
+    ["1,234.5", "1,234.5"],
+  ]) {
+    const out = fixDecimalCommas(`a;b;c\n0,123;1,456;${other}`, ";");
+    eq(out.text, `a;b;c\n0.123;1,456;${kept}`);
+  }
+});
+
 test("comma-separator CSV is never decimal-comma fixed (commas are delimiters)", () => {
   const text = "a,b\n1,2\n3,4";
   const out = fixDecimalCommas(text, ",");

@@ -1,7 +1,7 @@
 // _core/csv.ts — CSV / TSV parsing, tokenizing, separator detection, format
 // reshaping, and formula-injection scanning.
 //
-import { arrayMax, isNumericValue, toNumericValue } from "./numeric";
+import { arrayMax, isNumericValue, normalizeNumericString, toNumericValue } from "./numeric";
 
 // ── Separator detection ────────────────────────────────────────────────────
 //
@@ -158,6 +158,16 @@ export function tokenizeDelimited(text: string, sep: string | RegExp): string[][
 }
 
 // ── Decimal comma fix (per-column) ────────────────────────────────────────
+//
+// `1,234` can be a decimal comma or thousands grouping. A column is converted
+// when at least one of its cells can only be a decimal: `1,5`, `0,123` (no
+// grouped number starts with 0) or `1234,567`. That cell also settles the
+// file's ambiguous columns, since one file rarely mixes both conventions —
+// unless another cell shows a decimal point (`0.5`) or real grouping
+// (`1,234,567`, `1,234.5`), in which case ambiguous columns are left alone.
+
+const GROUPED_NUMBER = /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
+const AMBIGUOUS_COMMA = /^[+-]?[1-9]\d{0,2},\d{3}$/;
 
 export function fixDecimalCommas(
   text: string,
@@ -173,29 +183,37 @@ export function fixDecimalCommas(
   if (rows.length < 2) return { text, commaFixed: false, count: 0 };
   const nCols = arrayMax(rows.map((r) => r.length));
   const decimalCommaCols = new Set<number>();
+  const ambiguousCols: number[] = [];
+  let pointOrGrouping = false;
   for (let c = 0; c < nCols; c++) {
     let numericAsIs = 0;
     let numericIfFixed = 0;
-    let hasComma = 0;
-    let nonEmpty = 0;
-    let anyNonThousandish = false;
+    let onlyDecimal = false;
     for (let r = 1; r < rows.length; r++) {
       const v = rows[r][c];
       if (v == null || v === "") continue;
-      nonEmpty++;
-      if (v.indexOf(",") !== -1) {
-        hasComma++;
-        const last = v.lastIndexOf(",");
-        const after = v.slice(last + 1);
-        const m = after.match(/^\d+/);
-        if (!m || m[0].length !== 3) anyNonThousandish = true;
+      if (isNumericValue(v)) {
+        numericAsIs++;
+        numericIfFixed++;
+        if (v.indexOf(".") !== -1) pointOrGrouping = true;
+        continue;
       }
-      if (isNumericValue(v)) numericAsIs++;
-      if (isNumericValue(v.replace(/,/g, "."))) numericIfFixed++;
+      if (v.indexOf(",") === -1) continue;
+      const s = (normalizeNumericString(v) as string).trim();
+      const grouped = GROUPED_NUMBER.test(s);
+      if (grouped && !AMBIGUOUS_COMMA.test(s)) pointOrGrouping = true;
+      if (isNumericValue(v.replace(/,/g, "."))) {
+        numericIfFixed++;
+        if (!grouped) onlyDecimal = true;
+      }
     }
-    if (nonEmpty > 0 && hasComma > 0 && numericIfFixed > numericAsIs && anyNonThousandish) {
-      decimalCommaCols.add(c);
+    if (numericIfFixed > numericAsIs) {
+      if (onlyDecimal) decimalCommaCols.add(c);
+      else ambiguousCols.push(c);
     }
+  }
+  if (decimalCommaCols.size > 0 && !pointOrGrouping) {
+    for (const c of ambiguousCols) decimalCommaCols.add(c);
   }
   if (decimalCommaCols.size === 0) return { text, commaFixed: false, count: 0 };
   let count = 0;

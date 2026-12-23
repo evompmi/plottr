@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Decimal commas with exactly three decimals are recognised.** `0,123` was taken for
+  thousands grouping, so its column was read as text. One such value now also settles
+  look-alike columns (`1,456`) in the same file; a file where every value could be either is
+  still left unchanged. Regression: 3 tests.
+- **Numbers written with a plus sign (`+1.5`) are read as numbers** and no longer trigger the
+  formula-injection warning. Regression: 2 tests.
 - **Proportions: the R script no longer stops on larger Fisher tables.** R's `fisher.test`
   ran out of workspace on tables the app tests exactly; the script now retries with more
   workspace, and only then falls back to a Monte-Carlo p, with a comment and a message

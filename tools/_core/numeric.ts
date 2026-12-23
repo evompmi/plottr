@@ -23,14 +23,15 @@ export function normalizeNumericString(v: unknown): unknown {
 //   - leading-zero integer IDs ("007", "000123") that silently lose their
 //     zero-padded form when coerced — well plates, accession numbers, and
 //     LIMS codes commonly use this shape.
-// Accepts normalised Unicode variants: "−5" (U+2212), "–5" (en-dash), and
+// Accepts an explicit plus sign ("+1.5", common in fold-change columns),
+// normalised Unicode variants: "−5" (U+2212), "–5" (en-dash), and
 // numbers containing NBSP / thin spaces from copy-paste.
 export function isNumericValue(v: unknown): boolean {
   if (typeof v !== "string") return false;
   const s = (normalizeNumericString(v) as string).trim();
   if (s.length === 0) return false;
-  if (/^-?0\d/.test(s)) return false;
-  if (!/^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return false;
+  if (/^[+-]?0\d/.test(s)) return false;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return false;
   return Number.isFinite(Number(s));
 }
 

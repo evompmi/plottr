@@ -63,6 +63,12 @@ test("negative numbers are NOT escaped (legit scientific data)", () => {
   }
 });
 
+test("plus-signed numbers are neither flagged nor escaped; +formulas still are", () => {
+  eq(scanForFormulaInjection(["log2FC"], [["+1.5"], ["-0.3"], ["+2e-3"]]).count, 0);
+  assert(buildCsvString(["A"], [["+1.5"]]).includes('"+1.5"'));
+  eq(scanForFormulaInjection(["A"], [["+1+1"], ["+A1"], ["+1.5|x"]]).count, 3);
+});
+
 test("hostile leading-minus strings are still escaped", () => {
   // `-cmd|...`, `-2-3+10`, `-=evil` all have a leading `-` but are NOT
   // valid numbers, so the prefix kicks in.
