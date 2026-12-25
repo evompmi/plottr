@@ -395,6 +395,12 @@ test("accepts Unicode minus / en-dash / em-dash variants (Excel, PDFs, Word)", (
   assert(isNumericValue("−3.14"));
 });
 
+test("accepts an explicit plus sign, with the same rules as a minus", () => {
+  for (const v of ["+1.5", "+7", "+.5", "+2.5e-3"]) assert(isNumericValue(v), v);
+  for (const v of ["+", "++1", "+-1", "+007", "+1+1", "+A1"]) assert(!isNumericValue(v), v);
+  eq(toNumericValue("+1.5"), 1.5);
+});
+
 test("strips NBSP / thin spaces from numeric candidates", () => {
   assert(isNumericValue("5 000")); // U+00A0 NBSP
   assert(isNumericValue("5 000")); // U+2009 thin space

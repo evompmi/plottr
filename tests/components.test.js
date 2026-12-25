@@ -176,13 +176,32 @@ test("past steps show a check and navigate; the current step is marked and inert
 suite("CommaFixBanner");
 
 test("returns null when commaFixed is false", function () {
-  const html = renderHtml(sc.CommaFixBanner, { commaFixed: false, commaFixCount: 0 });
+  const html = renderHtml(sc.CommaFixBanner, {
+    commaFixed: false,
+    commaFixCount: 0,
+    commaGuesses: [],
+  });
   eq(html, "");
 });
 
 test("renders banner when commaFixed is true", function () {
-  const html = renderHtml(sc.CommaFixBanner, { commaFixed: true, commaFixCount: 5 });
+  const html = renderHtml(sc.CommaFixBanner, {
+    commaFixed: true,
+    commaFixCount: 5,
+    commaGuesses: [],
+  });
   assert(html.length > 0, "should render");
+  assert(!html.includes("thousands"), "nothing to check, so no check line");
+});
+
+test("names the columns that could be thousands, three at most", function () {
+  const guess = (header, column) => ({ header, column, from: "1,200", to: "1.2" });
+  const render = (commaGuesses) =>
+    renderHtml(sc.CommaFixBanner, { commaFixed: true, commaFixCount: 5, commaGuesses });
+  const two = render([guess("count", 1), guess("", 2)]);
+  assert(two.includes("count (1,200 read as 1.2); column 2 (1,200 read as 1.2)."), two);
+  const five = render([1, 2, 3, 4, 5].map((n) => guess("c" + n, n)));
+  assert(five.includes("c3 (") && !five.includes("c4 (") && five.includes("2 more columns"), five);
 });
 
 suite("ParseErrorBanner");
@@ -3979,6 +3998,7 @@ test("PlotToolShell puts the step content in the page's <main>, after the app ba
       fileName: "",
       commaFixed: false,
       commaFixCount: 0,
+      commaGuesses: [],
       injectionWarning: null,
       parseError: null,
       vis: {},

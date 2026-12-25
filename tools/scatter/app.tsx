@@ -239,6 +239,7 @@ export function App() {
     setSepOverride,
     setCommaFixed,
     setCommaFixCount,
+    setCommaGuesses,
     setInjectionWarning,
     vis,
     updVis,
@@ -781,6 +782,7 @@ export function App() {
       const dc = fixDecimalCommas(text, effectiveSep);
       setCommaFixed(dc.commaFixed);
       setCommaFixCount(dc.count);
+      setCommaGuesses(dc.guesses);
       const fixedText = dc.text;
       const { headers, data, rawData, injectionWarnings } = parseData(fixedText, effectiveSep);
       setInjectionWarning(injectionWarnings);
@@ -817,7 +819,7 @@ export function App() {
 
       setStep("plot");
     },
-    [setCommaFixed, setCommaFixCount, setInjectionWarning, setParseError, setStep]
+    [setCommaFixed, setCommaFixCount, setCommaGuesses, setInjectionWarning, setParseError, setStep]
   );
 
   const handleFileLoad = useCallback(

@@ -64,6 +64,7 @@ export function App() {
     setSepOverride,
     setCommaFixed,
     setCommaFixCount,
+    setCommaGuesses,
     setInjectionWarning,
     vis,
     updVis,
@@ -187,6 +188,7 @@ export function App() {
       const dc = fixDecimalCommas(text, effectiveSep);
       setCommaFixed(dc.commaFixed);
       setCommaFixCount(dc.count);
+      setCommaGuesses(dc.guesses);
       const { headers, rows, injectionWarnings } = parseRaw(dc.text, effectiveSep);
       setInjectionWarning(injectionWarnings);
       if (!headers.length || !rows.length) {
@@ -249,6 +251,7 @@ export function App() {
       commitSelection,
       setCommaFixed,
       setCommaFixCount,
+      setCommaGuesses,
       setInjectionWarning,
       setParseError,
       setStep,

@@ -1,7 +1,7 @@
 // _core/csv.ts — CSV / TSV parsing, tokenizing, separator detection, format
 // reshaping, and formula-injection scanning.
 //
-import { arrayMax, isNumericValue, toNumericValue } from "./numeric";
+import { arrayMax, isNumericValue, normalizeNumericString, toNumericValue } from "./numeric";
 
 // ── Separator detection ────────────────────────────────────────────────────
 //
@@ -158,60 +158,103 @@ export function tokenizeDelimited(text: string, sep: string | RegExp): string[][
 }
 
 // ── Decimal comma fix (per-column) ────────────────────────────────────────
+//
+// `1,234` can be a decimal comma or thousands grouping. A column is converted
+// when at least one of its cells can only be a decimal: `1,5`, `0,123` (no
+// grouped number starts with 0) or `1234,567`. That cell also settles the
+// file's ambiguous columns, since one file rarely mixes both conventions —
+// unless another cell shows a decimal point (`0.5`) or real grouping
+// (`1,234,567`, `1,234.5`), in which case ambiguous columns are left alone.
 
-export function fixDecimalCommas(
-  text: string,
-  sep: string | RegExp
-): { text: string; commaFixed: boolean; count: number } {
+const GROUPED_NUMBER = /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
+const AMBIGUOUS_COMMA = /^[+-]?[1-9]\d{0,2},\d{3}$/;
+
+// A converted column holding at least one value that could also have been
+// thousands grouping (`1,200` read as 1.2). The banner names these so a wrong
+// guess is visible. `header` is "" when the first row has no usable name.
+export interface CommaGuess {
+  header: string;
+  column: number; // 1-based
+  from: string;
+  to: string;
+}
+
+export interface DecimalCommaFix {
+  text: string;
+  commaFixed: boolean;
+  count: number;
+  guesses: CommaGuess[];
+}
+
+export function fixDecimalCommas(text: string, sep: string | RegExp): DecimalCommaFix {
   if (typeof text !== "string" || text.length === 0) {
-    return { text, commaFixed: false, count: 0 };
+    return { text, commaFixed: false, count: 0, guesses: [] };
   }
-  if (typeof sep !== "string") return { text, commaFixed: false, count: 0 };
-  if (sep === ",") return { text, commaFixed: false, count: 0 };
-  if (sep === "") return { text, commaFixed: false, count: 0 };
+  if (typeof sep !== "string") return { text, commaFixed: false, count: 0, guesses: [] };
+  if (sep === ",") return { text, commaFixed: false, count: 0, guesses: [] };
+  if (sep === "") return { text, commaFixed: false, count: 0, guesses: [] };
   const rows = tokenizeDelimited(text, sep);
-  if (rows.length < 2) return { text, commaFixed: false, count: 0 };
+  if (rows.length < 2) return { text, commaFixed: false, count: 0, guesses: [] };
   const nCols = arrayMax(rows.map((r) => r.length));
   const decimalCommaCols = new Set<number>();
+  const ambiguousCols: number[] = [];
+  let pointOrGrouping = false;
   for (let c = 0; c < nCols; c++) {
     let numericAsIs = 0;
     let numericIfFixed = 0;
-    let hasComma = 0;
-    let nonEmpty = 0;
-    let anyNonThousandish = false;
+    let onlyDecimal = false;
     for (let r = 1; r < rows.length; r++) {
       const v = rows[r][c];
       if (v == null || v === "") continue;
-      nonEmpty++;
-      if (v.indexOf(",") !== -1) {
-        hasComma++;
-        const last = v.lastIndexOf(",");
-        const after = v.slice(last + 1);
-        const m = after.match(/^\d+/);
-        if (!m || m[0].length !== 3) anyNonThousandish = true;
+      if (isNumericValue(v)) {
+        numericAsIs++;
+        numericIfFixed++;
+        if (v.indexOf(".") !== -1) pointOrGrouping = true;
+        continue;
       }
-      if (isNumericValue(v)) numericAsIs++;
-      if (isNumericValue(v.replace(/,/g, "."))) numericIfFixed++;
+      if (v.indexOf(",") === -1) continue;
+      const s = (normalizeNumericString(v) as string).trim();
+      const grouped = GROUPED_NUMBER.test(s);
+      if (grouped && !AMBIGUOUS_COMMA.test(s)) pointOrGrouping = true;
+      if (isNumericValue(v.replace(/,/g, "."))) {
+        numericIfFixed++;
+        if (!grouped) onlyDecimal = true;
+      }
     }
-    if (nonEmpty > 0 && hasComma > 0 && numericIfFixed > numericAsIs && anyNonThousandish) {
-      decimalCommaCols.add(c);
+    if (numericIfFixed > numericAsIs) {
+      if (onlyDecimal) decimalCommaCols.add(c);
+      else ambiguousCols.push(c);
     }
   }
-  if (decimalCommaCols.size === 0) return { text, commaFixed: false, count: 0 };
+  if (decimalCommaCols.size > 0 && !pointOrGrouping) {
+    for (const c of ambiguousCols) decimalCommaCols.add(c);
+  }
+  if (decimalCommaCols.size === 0) return { text, commaFixed: false, count: 0, guesses: [] };
   let count = 0;
+  const guesses = new Map<number, CommaGuess>();
   for (let r = 0; r < rows.length; r++) {
     for (const c of decimalCommaCols) {
       const v = rows[r][c];
       if (v && v.indexOf(",") !== -1) {
         const fixed = v.replace(/,/g, ".");
         if (isNumericValue(fixed)) {
+          const from = (normalizeNumericString(v) as string).trim();
+          if (r > 0 && !guesses.has(c) && AMBIGUOUS_COMMA.test(from)) {
+            const header = (rows[0][c] ?? "").trim();
+            guesses.set(c, {
+              header: isNumericValue(header) ? "" : header,
+              column: c + 1,
+              from,
+              to: String(toNumericValue(fixed)),
+            });
+          }
           rows[r][c] = fixed;
           count++;
         }
       }
     }
   }
-  if (count === 0) return { text, commaFixed: false, count: 0 };
+  if (count === 0) return { text, commaFixed: false, count: 0, guesses: [] };
   const q = (cell: string): string => {
     if (
       cell.indexOf(sep as string) !== -1 ||
@@ -223,8 +266,9 @@ export function fixDecimalCommas(
     }
     return cell;
   };
+  const byColumn = [...guesses.values()].sort((a, b) => a.column - b.column);
   const rebuilt = rows.map((r) => r.map(q).join(sep as string)).join("\n");
-  return { text: rebuilt, commaFixed: true, count };
+  return { text: rebuilt, commaFixed: true, count, guesses: byColumn };
 }
 
 // ── Parsing helpers ────────────────────────────────────────────────────────

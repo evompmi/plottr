@@ -135,7 +135,11 @@ export function PlotToolShell<TVis extends object>({
               }
         }
       >
-        <CommaFixBanner commaFixed={state.commaFixed} commaFixCount={state.commaFixCount} />
+        <CommaFixBanner
+          commaFixed={state.commaFixed}
+          commaFixCount={state.commaFixCount}
+          commaGuesses={state.commaGuesses}
+        />
         <FormulaInjectionBanner warning={state.injectionWarning} />
         <ParseErrorBanner error={state.parseError} />
         <PlotActionsContext.Provider value={registry}>

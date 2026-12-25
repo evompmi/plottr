@@ -1,6 +1,6 @@
 // Unit tests for tools/_shell/handoff.ts — one-shot inter-tool data
 // hand-off via sessionStorage. Pins the round-trip contract used by the
-// "↗ Open in Boxplot" button on RLU timecourse's Σ barplot tile and any
+// "↗ Open in Group Plot" button on RLU timecourse's Σ barplot tile and any
 // future "send to <tool>" buttons.
 
 const { suite, test, eq, assert, summary } = require("./harness");
@@ -142,7 +142,7 @@ test("payload preserves yLabel for downstream y-axis overrides", () => {
 });
 
 test("setHandoff overwrites a prior unconsumed payload (last-write-wins)", () => {
-  // Edge case: user rapidly clicks two source tools' "Open in Boxplot"
+  // Edge case: user rapidly clicks two source tools' "Open in Group Plot"
   // buttons before either consumption fires. Whoever wrote last wins;
   // the earlier payload is discarded. Documented behaviour, not a bug.
   const c = freshContext();

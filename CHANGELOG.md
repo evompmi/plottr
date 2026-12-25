@@ -18,8 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   groups, the sliders follow the screen in horizontal mode, and in facet mode they size each
   panel.
 
+### Changed
+
+- **The decimal-comma banner names the columns to check.** Columns whose commas could also be
+  thousands are listed with an example (`count (1,200 read as 1.2)`). Regression: 4 tests.
+
 ### Fixed
 
+- **RLU timecourse: the hand-off button says "Open in Group Plot"**, the tool's actual name,
+  instead of "Open in Boxplot".
+- **Decimal commas with exactly three decimals are recognised.** `0,123` was taken for
+  thousands grouping, so its column was read as text. One such value now also settles
+  look-alike columns (`1,456`) in the same file; a file where every value could be either is
+  still left unchanged. Regression: 3 tests.
+- **Numbers written with a plus sign (`+1.5`) are read as numbers** and no longer trigger the
+  formula-injection warning. Regression: 2 tests.
 - **Proportions: the R script no longer stops on larger Fisher tables.** R's `fisher.test`
   ran out of workspace on tables the app tests exactly; the script now retries with more
   workspace, and only then falls back to a Monte-Carlo p, with a comment and a message

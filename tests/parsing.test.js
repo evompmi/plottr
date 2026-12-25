@@ -525,6 +525,48 @@ test("pure thousand-grouped `1,000` column is not rewritten", () => {
   assert(!out.commaFixed);
 });
 
+test("three-decimal `0,123` proves a decimal comma, for its column and the file", () => {
+  // No grouped number starts with 0. The second column alone is ambiguous.
+  const text = "WT\tmut\n0,123\t1,456\n-0,789\t2,345";
+  const out = fixDecimalCommas(text, "\t");
+  assert(out.commaFixed);
+  eq(out.count, 4);
+  eq(parseRaw(out.text, "\t").rows, [
+    ["0.123", "1.456"],
+    ["-0.789", "2.345"],
+  ]);
+});
+
+test("more than 3 digits before the comma is a decimal comma", () => {
+  eq(fixDecimalCommas("v\n1234,567\n1,250", ";").text, "v\n1234.567\n1.250");
+});
+
+test("ambiguous columns stay untouched when the file also shows points or grouping", () => {
+  for (const [other, kept] of [
+    ["0.5", "0.5"],
+    ["1,234,567", "1,234,567"],
+    ["1,234.5", "1,234.5"],
+  ]) {
+    const out = fixDecimalCommas(`a;b;c\n0,123;1,456;${other}`, ";");
+    eq(out.text, `a;b;c\n0.123;1,456;${kept}`);
+  }
+});
+
+test("guesses name each converted column whose commas could be thousands", () => {
+  const out = fixDecimalCommas("ratio;count;n\n0,5;1,200;7\n0,7;3,400;8", ";");
+  eq(out.guesses, [{ header: "count", column: 2, from: "1,200", to: "1.2" }]);
+});
+
+test("a guess in a column headed by a number has no header name", () => {
+  const out = fixDecimalCommas("0,5;1,5\n1,250;2,5", ";");
+  eq(out.guesses, [{ header: "", column: 1, from: "1,250", to: "1.25" }]);
+});
+
+test("no guesses when every converted value can only be a decimal, or nothing is converted", () => {
+  eq(fixDecimalCommas("a;b\n0,5;2,25", ";").guesses, []);
+  eq(fixDecimalCommas("a;b\n1,456;2,345", ";").guesses, []);
+});
+
 test("comma-separator CSV is never decimal-comma fixed (commas are delimiters)", () => {
   const text = "a,b\n1,2\n3,4";
   const out = fixDecimalCommas(text, ",");
