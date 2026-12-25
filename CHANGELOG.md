@@ -7,40 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-25
+
+> Long-form release notes live in
+> [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md). The entries below are summary bullets that link there.
+>
+> The "Point Taken" release: decimal commas and plus-signed numbers are read reliably, and the
+> import banner names the columns to check; Proportions draws pies; Group Plot has plot width
+> and height sliders. Statistical methods are unchanged.
+
 ### Added
 
-- **Proportions draws pies.** A fourth chart type, Pies, shows one pie per group with a
-  slice per outcome, laid out a chosen number per row (Chart tile). Slice labels follow the
-  segment-label setting; brackets and letters are drawn when every pie sits on one row. The R
-  script draws the pies too, with the same brackets or letters.
-- **Group Plot: plot width and height sliders.** Axes & labels now has Plot width and Plot
-  height sliders (50–250 % of the automatic size). Width still grows with the number of
-  groups, the sliders follow the screen in horizontal mode, and in facet mode they size each
-  panel.
+- **Proportions draws pies**, one per group with a slice per outcome, a chosen number per row,
+  in exports and the R script. Brackets and letters show when every pie is on one row. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#proportions-pies).
+- **Group Plot: plot width and height sliders** (50–250 % of the automatic size), in Axes &
+  labels. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#group-plot-plot-width-and-height-sliders).
 
 ### Changed
 
-- **The decimal-comma banner names the columns to check.** Columns whose commas could also be
-  thousands are listed with an example (`count (1,200 read as 1.2)`). Regression: 4 tests.
+- **The decimal-comma banner names the columns to check**, those whose commas could also be
+  thousands, with an example (`count (1,200 read as 1.2)`). Regression: 4 tests. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#the-decimal-comma-banner-names-the-columns-to-check).
 
 ### Fixed
 
-- **RLU timecourse: the hand-off button says "Open in Group Plot"**, the tool's actual name,
-  instead of "Open in Boxplot".
 - **Decimal commas with exactly three decimals are recognised.** `0,123` was taken for
-  thousands grouping, so its column was read as text. One such value now also settles
-  look-alike columns (`1,456`) in the same file; a file where every value could be either is
-  still left unchanged. Regression: 3 tests.
+  thousands grouping, so its column was read as text. It now also settles look-alike columns
+  (`1,456`) in the same file. Regression: 3 tests. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#decimal-commas-with-exactly-three-decimals).
 - **Numbers written with a plus sign (`+1.5`) are read as numbers** and no longer trigger the
-  formula-injection warning. Regression: 2 tests.
-- **Proportions: the R script no longer stops on larger Fisher tables.** R's `fisher.test`
-  ran out of workspace on tables the app tests exactly; the script now retries with more
-  workspace, and only then falls back to a Monte-Carlo p, with a comment and a message
-  saying where its p can differ from the app's. The Methods text now quotes
-  `fisher.test(counts, workspace = 2e7)` for tables larger than 2×2. Regression: 2 tests.
-- **Proportions: the n labels under the bars no longer overlap.** When the counts (`41/48`,
-  `n = 48`) are too wide for the spacing, they tilt to the shallowest angle (−30° to −90°)
-  that keeps them apart, and the bottom margin grows to fit. Regression: 3 tests.
+  formula-injection warning. Regression: 2 tests. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#numbers-with-a-plus-sign).
+- **Proportions: the R script no longer stops on larger Fisher tables**; it retries with more
+  workspace. The Methods text quotes the matching call. Regression: 2 tests. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#proportions-r-script-and-methods-text-on-larger-fisher-tables).
+- **Proportions: the n labels under the bars no longer overlap**; they tilt when space is
+  tight. Regression: 3 tests. See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#proportions-overlapping-n-labels).
+- **RLU timecourse: the hand-off button says "Open in Group Plot"** instead of "Open in
+  Boxplot". See
+  [`docs/release-notes/v2.5.0.md`](docs/release-notes/v2.5.0.md#rlu-timecourse-hand-off-button).
 
 ## [2.4.0] - 2026-11-04
 
