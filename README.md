@@ -10,13 +10,13 @@ Originally built for the "Evolution of plant-microbes interactions" team members
 
 ## Project status
 
-Plöttr is **stable and feature-complete** as of v1.9.0. It is maintained on an as-needed basis — issues and pull requests are welcome, but no major new work is planned. Because it ships as static files with no runtime dependencies and no backend, it is designed to keep running indefinitely, and every release is archived for citation via [Zenodo](https://doi.org/10.5281/zenodo.20245057). Fork freely under the MIT license.
+Plöttr is **stable** and maintained on an as-needed basis: fixes and new features are added as the need comes up, and issues and pull requests are welcome. Because it ships as static files with no runtime dependencies and no backend, it is designed to keep running indefinitely, and every release is archived for citation via [Zenodo](https://doi.org/10.5281/zenodo.20245057). Fork freely under the MIT license.
 
 ## Design goals
 
 - **Zero infrastructure.** Static HTML/CSS/JS. Runs from GitHub Pages or any static-file server (`python3 -m http.server`, `npx serve`, nginx, …) — no backend.
 - **Privacy by construction.** All parsing and computation happens in-browser. Works offline once loaded.
-- **Paste-and-plot.** Each tool auto-detects separators (`,` / `\t`) and decimal convention (`,` / `.`), then walks through column roles → filter → plot → export.
+- **Paste-and-plot.** Each tool auto-detects separators (`,` / `\t`) and decimal convention (`,` / `.`), names any column whose commas could also be thousands, then walks through column roles → filter → plot → export.
 - **Publication-ready output.** SVG (named `<g>` groups for Inkscape/Illustrator), PNG (2×), CSV of processed data.
 - **Honest statistics.** Welch's t / Welch ANOVA + Games-Howell are the default picks (Rasch et al. 2011; Zimmerman 2004 — pre-screening with Shapiro-Wilk to choose between parametric and non-parametric is a known anti-pattern). Shapiro-Wilk and Levene are still computed and shown as diagnostics in the decision trace; the trace explains _why_ Welch is the default and how to override per-test.
 
@@ -112,7 +112,7 @@ All numerics (`tools/_core/stats/*.ts`) are cross-validated against **two indepe
 - **R 4.5** on real built-in datasets (`iris`, `PlantGrowth`, `ToothGrowth`, `mtcars`, …). Current run: **618 comparisons, 0 failures**, including 4 rows past R's precision floor, where R's `ptukey` cancels to ~2.2 × 10⁻¹⁵ while Plöttr's `ptukey_upper` continues the true tail (cross-checked against SciPy and Monte Carlo). Reproducible via `npm run benchmark`. Results render as a public page at `benchmark.html` — failing rows would be shown in red, not hidden.
 - **SciPy 1.17** on synthetic targeted grids over the (df, λ) regimes the R bank only touches indirectly: `nctcdf` at deep δ, `ncf_sf` / `ncchi2cdf` at large λ across the noncentral normal-approx threshold, `qtukey` at extreme corners. **1,083 comparisons, 0 failures**, with 92 deep-tail / underflow rows (both values < 10⁻¹³, informational) and 1 pathological annotation (`qtukey` at df = 1, documented as outside the design envelope in `tools/_core/stats/posthoc.ts`). Reproducible via `npm run benchmark:scipy`.
 
-On top of that, a deterministic test suite of **2,100+ tests** (Vitest 4, CI-gated on every commit alongside ESLint, Prettier, `tsc --noEmit`, and `npm run build`) spanning unit, integration, render-smoke (real React 18 + happy-dom), and per-tool property suites (fast-check, with automatic shrinking on failure). A Playwright e2e suite (`npm run e2e`) covers paste → configure → plot golden paths per tool. Mutation testing is wired up via Stryker (`npm run mutation`) for on-demand meta-tests of whether the suite _catches_ bugs, not just whether tests pass.
+On top of that, a deterministic test suite of **2,300+ tests** (Vitest 4, CI-gated on every commit alongside ESLint, Prettier, `tsc --noEmit`, and `npm run build`) spanning unit, integration, render-smoke (real React 18 + happy-dom), and per-tool property suites (fast-check, with automatic shrinking on failure). A Playwright e2e suite (`npm run e2e`) covers paste → configure → plot golden paths per tool. Mutation testing is wired up via Stryker (`npm run mutation`) for on-demand meta-tests of whether the suite _catches_ bugs, not just whether tests pass.
 
 Covers: Shapiro–Wilk, Brown–Forsythe Levene, Student / Welch t, Mann–Whitney U, one-way ANOVA, Welch ANOVA, Kruskal–Wallis, Pearson r / Spearman ρ / Kendall τ-b correlations, Tukey HSD (studentised range), Games–Howell, Dunn + Benjamini–Hochberg, Cohen's _d_ (with 95 % CI), Hedges' _g_, η², ε², compact letter display.
 
@@ -120,7 +120,7 @@ Covers: Shapiro–Wilk, Brown–Forsythe Levene, Student / Welch t, Mann–Whitn
 
 Numerics are trustworthy, but the design covers a slice of real workflows.
 
-**Fits best:** one-way group comparisons with a defensible test pick; quick exploratory plotting from pasted CSV/TSV; privacy-sensitive data; publication-ready SVG; a-priori power analysis; reproducibility via the one-click **R script** export (every statistics tool, plus Heatmap, Volcano and Power Analysis, emits a runnable R script that embeds the data inline and reproduces the exact analysis); niche aequorin Ca²⁺ calibration not first-class anywhere else.
+**Fits best:** one-way group comparisons with a defensible test pick; quick exploratory plotting from pasted CSV/TSV; privacy-sensitive data; publication-ready SVG; a-priori power analysis; reproducibility via the one-click **R script** export (every statistics tool except UpSet, plus Heatmap, Volcano and Power Analysis, emits a runnable R script that embeds the data inline and reproduces the exact analysis); niche aequorin Ca²⁺ calibration not first-class anywhere else.
 
 **You will outgrow it for:** repeated-measures / mixed models, factorial designs (no two-way ANOVA, no interactions, no ANCOVA), Dunnett's test, multiple / logistic / non-linear regression, survival / ROC / time-to-event, large datasets (browser-only, millions of rows won't work), headless batch processing. The auto-pick defaults to Welch's t / Welch ANOVA so it doesn't gate on Shapiro-Wilk; per-group SW at α = 0.05 still inflates the family-wise diagnostic flag rate at large _k_ (~23 % at k = 5 even with everything genuinely normal), but that flag is now a non-parametric _suggestion_ in the trace, not a routing decision. Tunable via `alphaNormality`.
 

@@ -79,7 +79,9 @@ by the part of the address after `#`:
 
 - Accepts **CSV / TSV** (comma- or tab-separated text — what spreadsheets
   export) with automatic separator detection, decimal-comma repair (for European
-  number formats), header detection, and wide↔long table reshaping.
+  number formats), header detection, and wide↔long table reshaping. When a
+  converted column could also hold thousands (`1,200`), the banner names it with
+  an example so the user can check.
 - **Size policy:** any place data can be brought in warns at 2 MB and refuses
   above 4 MB, with the same clear red banner everywhere.
 - **Formula-injection scan:** parsed cells are checked for content crafted to run
@@ -108,7 +110,7 @@ mistakes before the code ever runs.)
 ## 7. Architecture (how the code is organized)
 
 - A small shell holds a _router_ (the part that decides which tool to show) and
-  loads each tool's code **only when opened**, not all ten up front.
+  loads each tool's code **only when opened**, not all twelve up front.
 - **Four-tier layering, automatically enforced:** a pure computation core →
   shared UI building blocks → the individual tools → the shell. Lower layers may
   never depend on higher ones, and circular dependencies are forbidden — checked
@@ -130,13 +132,13 @@ mistakes before the code ever runs.)
 
 ## 9. Testing & Quality Assurance
 
-- **Unit tests** (Vitest): 43 files, **1834 tests**, run against a lightweight
+- **Unit tests** (Vitest): 53 files, **2301 tests**, run against a lightweight
   in-memory browser stand-in.
 - **Property-based tests** (14 suites): instead of a few fixed examples, these
   throw many randomized inputs at the code to surface edge cases.
 - **Numerical cross-validation:** the R and SciPy benchmark suites above.
 - **End-to-end tests** (Playwright): drive a real browser through the app like a
-  user, click by click (11 scenarios).
+  user, click by click (73 tests).
 - **Mutation testing** (Stryker): deliberately introduces bugs to confirm the
   tests actually catch them — the statistics core is swept to its practical
   ceiling.
