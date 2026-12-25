@@ -136,7 +136,7 @@ const en = {
 
   // Plot area
   "aequorin.pa.perReplicate": "Per replicate",
-  "aequorin.pa.openInBoxplot": "↗ Open in Boxplot",
+  "aequorin.pa.openInBoxplot": "↗ Open in Group Plot",
   "aequorin.pa.openInBoxplotTitle":
     "Open this per-replicate Σ data directly in the Group Plot tool (boxplot / violin / raincloud / bar)",
   "aequorin.pa.dragTip": "Tip: drag across the plot to set the time window. Adjust it in Axes.",

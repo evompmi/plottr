@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **RLU timecourse: the hand-off button says "Open in Group Plot"**, the tool's actual name,
+  instead of "Open in Boxplot".
 - **Decimal commas with exactly three decimals are recognised.** `0,123` was taken for
   thousands grouping, so its column was read as text. One such value now also settles
   look-alike columns (`1,456`) in the same file; a file where every value could be either is

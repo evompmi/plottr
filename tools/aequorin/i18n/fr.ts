@@ -120,7 +120,7 @@ const fr: Record<AequorinKey, string> = {
   "aequorin.steps.preview":
     "Aperçu — {kind} · {shown} sur {total} colonnes (15 premières lignes) :",
   "aequorin.pa.perReplicate": "Par réplicat",
-  "aequorin.pa.openInBoxplot": "↗ Ouvrir dans Group plot",
+  "aequorin.pa.openInBoxplot": "↗ Ouvrir dans Group Plot",
   "aequorin.pa.openInBoxplotTitle":
     "Ouvrir ces données Σ par réplicat directement dans l’outil Group Plot (boîte / violon / raincloud / barres)",
   "aequorin.pa.dragTip":

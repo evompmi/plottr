@@ -14,7 +14,7 @@ test("Σ barplot opens in Group Plot with the A.U.C. label", async ({ page }) =>
     .getByTitle(/Barplot of the sum/)
     .getByRole("checkbox")
     .check();
-  await page.getByRole("button", { name: "↗ Open in Boxplot" }).click();
+  await page.getByRole("button", { name: "↗ Open in Group Plot" }).click();
   await expect(page).toHaveURL(/#\/boxplot/);
   await expect(page.locator("svg g#groups").first()).toBeVisible();
   await expect(page.locator("svg g#y-axis-label").first()).toHaveText("A.U.C.");

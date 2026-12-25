@@ -442,7 +442,7 @@ export function App() {
   );
 
   // Inter-tool hand-off consumer (e.g. RLU timecourse's Σ barplot tile →
-  // "↗ Open in Boxplot"). The source tool already produced clean structured
+  // "↗ Open in Group Plot"). The source tool already produced clean structured
   // data and the user implicitly confirmed the column roles by choosing this
   // destination, so the configure step is skipped.
   useHandoff("boxplot", (payload) => {
