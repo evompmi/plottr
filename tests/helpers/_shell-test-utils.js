@@ -275,11 +275,19 @@ function readCoreSharedSource() {
 // Threads a fresh `module.exports` slot through `ctx` and returns that
 // slot after the bundle runs. Multiple bundles in the same context
 // don't clobber each other's exports — each call gets its own slot.
+//
+// The context's built-ins are passed in as function parameters. As plain
+// globals, every `Math.log` goes through the vm sandbox's property lookup,
+// which made the numeric kernels about 30× slower than in the app.
+const BUILTIN_NAMES = Object.keys(builtins());
+
 function runCjs(ctx, cjs) {
   const moduleObj = { exports: {} };
   ctx.module = moduleObj;
   ctx.exports = moduleObj.exports;
-  vm.runInContext(cjs, ctx);
+  const names = BUILTIN_NAMES.filter((n) => n in ctx);
+  const run = vm.runInContext(`(function (${names.join(", ")}) {${cjs}\n})`, ctx);
+  run(...names.map((n) => ctx[n]));
   return moduleObj.exports;
 }
 
