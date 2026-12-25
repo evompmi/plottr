@@ -164,6 +164,7 @@ export function App() {
     setSepOverride,
     setCommaFixed,
     setCommaFixCount,
+    setCommaGuesses,
     setInjectionWarning,
     vis,
     updVis,
@@ -442,6 +443,7 @@ export function App() {
       const dc = fixDecimalCommas(text, effectiveSep);
       setCommaFixed(dc.commaFixed);
       setCommaFixCount(dc.count);
+      setCommaGuesses(dc.guesses);
       const parsed = parseWideMatrix(dc.text, effectiveSep);
       setInjectionWarning(parsed.injectionWarnings);
       if (!parsed.rowLabels.length || !parsed.colLabels.length) {
@@ -462,7 +464,15 @@ export function App() {
       updVis({ vmin: lo, vmax: hi });
       setStep("configure");
     },
-    [setCommaFixed, setCommaFixCount, setInjectionWarning, setParseError, setStep, updVis]
+    [
+      setCommaFixed,
+      setCommaFixCount,
+      setCommaGuesses,
+      setInjectionWarning,
+      setParseError,
+      setStep,
+      updVis,
+    ]
   );
 
   const handleFileLoad = useCallback(

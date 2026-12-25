@@ -174,6 +174,7 @@ export function App() {
     setSepOverride,
     setCommaFixed,
     setCommaFixCount,
+    setCommaGuesses,
     setInjectionWarning,
     vis,
     updVis,
@@ -329,6 +330,7 @@ export function App() {
       const fixedText = dc.text;
       setCommaFixed(dc.commaFixed);
       setCommaFixCount(dc.count);
+      setCommaGuesses(dc.guesses);
       setRawText(fixedText);
 
       const { headers, rows, hasHeader: hh, injectionWarnings } = parseRaw(fixedText, effectiveSep);
@@ -390,7 +392,15 @@ export function App() {
         setStep("configure");
       }
     },
-    [resetDerived, setCommaFixed, setCommaFixCount, setInjectionWarning, setParseError, setStep]
+    [
+      resetDerived,
+      setCommaFixed,
+      setCommaFixCount,
+      setCommaGuesses,
+      setInjectionWarning,
+      setParseError,
+      setStep,
+    ]
   );
 
   const handleFileLoad = useCallback(

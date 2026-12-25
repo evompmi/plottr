@@ -169,18 +169,32 @@ export function tokenizeDelimited(text: string, sep: string | RegExp): string[][
 const GROUPED_NUMBER = /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
 const AMBIGUOUS_COMMA = /^[+-]?[1-9]\d{0,2},\d{3}$/;
 
-export function fixDecimalCommas(
-  text: string,
-  sep: string | RegExp
-): { text: string; commaFixed: boolean; count: number } {
+// A converted column holding at least one value that could also have been
+// thousands grouping (`1,200` read as 1.2). The banner names these so a wrong
+// guess is visible. `header` is "" when the first row has no usable name.
+export interface CommaGuess {
+  header: string;
+  column: number; // 1-based
+  from: string;
+  to: string;
+}
+
+export interface DecimalCommaFix {
+  text: string;
+  commaFixed: boolean;
+  count: number;
+  guesses: CommaGuess[];
+}
+
+export function fixDecimalCommas(text: string, sep: string | RegExp): DecimalCommaFix {
   if (typeof text !== "string" || text.length === 0) {
-    return { text, commaFixed: false, count: 0 };
+    return { text, commaFixed: false, count: 0, guesses: [] };
   }
-  if (typeof sep !== "string") return { text, commaFixed: false, count: 0 };
-  if (sep === ",") return { text, commaFixed: false, count: 0 };
-  if (sep === "") return { text, commaFixed: false, count: 0 };
+  if (typeof sep !== "string") return { text, commaFixed: false, count: 0, guesses: [] };
+  if (sep === ",") return { text, commaFixed: false, count: 0, guesses: [] };
+  if (sep === "") return { text, commaFixed: false, count: 0, guesses: [] };
   const rows = tokenizeDelimited(text, sep);
-  if (rows.length < 2) return { text, commaFixed: false, count: 0 };
+  if (rows.length < 2) return { text, commaFixed: false, count: 0, guesses: [] };
   const nCols = arrayMax(rows.map((r) => r.length));
   const decimalCommaCols = new Set<number>();
   const ambiguousCols: number[] = [];
@@ -215,21 +229,32 @@ export function fixDecimalCommas(
   if (decimalCommaCols.size > 0 && !pointOrGrouping) {
     for (const c of ambiguousCols) decimalCommaCols.add(c);
   }
-  if (decimalCommaCols.size === 0) return { text, commaFixed: false, count: 0 };
+  if (decimalCommaCols.size === 0) return { text, commaFixed: false, count: 0, guesses: [] };
   let count = 0;
+  const guesses = new Map<number, CommaGuess>();
   for (let r = 0; r < rows.length; r++) {
     for (const c of decimalCommaCols) {
       const v = rows[r][c];
       if (v && v.indexOf(",") !== -1) {
         const fixed = v.replace(/,/g, ".");
         if (isNumericValue(fixed)) {
+          const from = (normalizeNumericString(v) as string).trim();
+          if (r > 0 && !guesses.has(c) && AMBIGUOUS_COMMA.test(from)) {
+            const header = (rows[0][c] ?? "").trim();
+            guesses.set(c, {
+              header: isNumericValue(header) ? "" : header,
+              column: c + 1,
+              from,
+              to: String(toNumericValue(fixed)),
+            });
+          }
           rows[r][c] = fixed;
           count++;
         }
       }
     }
   }
-  if (count === 0) return { text, commaFixed: false, count: 0 };
+  if (count === 0) return { text, commaFixed: false, count: 0, guesses: [] };
   const q = (cell: string): string => {
     if (
       cell.indexOf(sep as string) !== -1 ||
@@ -241,8 +266,9 @@ export function fixDecimalCommas(
     }
     return cell;
   };
+  const byColumn = [...guesses.values()].sort((a, b) => a.column - b.column);
   const rebuilt = rows.map((r) => r.map(q).join(sep as string)).join("\n");
-  return { text: rebuilt, commaFixed: true, count };
+  return { text: rebuilt, commaFixed: true, count, guesses: byColumn };
 }
 
 // ── Parsing helpers ────────────────────────────────────────────────────────

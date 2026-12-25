@@ -9,7 +9,7 @@
 
 import { loadAutoPrefs, saveAutoPrefs } from "./prefs-store";
 
-import type { FormulaInjectionWarning } from "../_core/csv";
+import type { CommaGuess, FormulaInjectionWarning } from "../_core/csv";
 const { useState, useReducer, useEffect } = React;
 
 export interface PlotToolState<TVis extends object> {
@@ -25,6 +25,9 @@ export interface PlotToolState<TVis extends object> {
   setCommaFixed: (b: boolean) => void;
   commaFixCount: number;
   setCommaFixCount: (n: number) => void;
+  // Converted columns that could also have been thousands grouping.
+  commaGuesses: CommaGuess[];
+  setCommaGuesses: (g: CommaGuess[]) => void;
   // Result of scanForFormulaInjection on the most recent ingest. Set by each
   // tool's parse handler; null when the dataset is clean. Surfaced via
   // FormulaInjectionBanner inside PlotToolShell.
@@ -49,6 +52,7 @@ export function usePlotToolState<TVis extends object>(
   const [sepOverride, setSepOverride] = useState("");
   const [commaFixed, setCommaFixed] = useState(false);
   const [commaFixCount, setCommaFixCount] = useState(0);
+  const [commaGuesses, setCommaGuesses] = useState<CommaGuess[]>([]);
   const [injectionWarning, setInjectionWarning] = useState<FormulaInjectionWarning | null>(null);
 
   // The reducer captures `initialVis` by reference; React only invokes the
@@ -99,6 +103,8 @@ export function usePlotToolState<TVis extends object>(
     setCommaFixed,
     commaFixCount,
     setCommaFixCount,
+    commaGuesses,
+    setCommaGuesses,
     injectionWarning,
     setInjectionWarning,
     vis,

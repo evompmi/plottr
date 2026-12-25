@@ -552,6 +552,21 @@ test("ambiguous columns stay untouched when the file also shows points or groupi
   }
 });
 
+test("guesses name each converted column whose commas could be thousands", () => {
+  const out = fixDecimalCommas("ratio;count;n\n0,5;1,200;7\n0,7;3,400;8", ";");
+  eq(out.guesses, [{ header: "count", column: 2, from: "1,200", to: "1.2" }]);
+});
+
+test("a guess in a column headed by a number has no header name", () => {
+  const out = fixDecimalCommas("0,5;1,5\n1,250;2,5", ";");
+  eq(out.guesses, [{ header: "", column: 1, from: "1,250", to: "1.25" }]);
+});
+
+test("no guesses when every converted value can only be a decimal, or nothing is converted", () => {
+  eq(fixDecimalCommas("a;b\n0,5;2,25", ";").guesses, []);
+  eq(fixDecimalCommas("a;b\n1,456;2,345", ";").guesses, []);
+});
+
 test("comma-separator CSV is never decimal-comma fixed (commas are delimiters)", () => {
   const text = "a,b\n1,2\n3,4";
   const out = fixDecimalCommas(text, ",");

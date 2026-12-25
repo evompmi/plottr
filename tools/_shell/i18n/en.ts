@@ -12,6 +12,11 @@ const en = {
     '{count} value had commas as decimal separators (e.g. "0,5" → "0.5").',
   "shell.commaFix.detail.other":
     '{count} values had commas as decimal separators (e.g. "0,5" → "0.5").',
+  "shell.commaFix.check":
+    "Check these columns, which could also be thousands: {list}. If they are, remove the commas from your data and load it again.",
+  "shell.commaFix.guess": "{column} ({from} read as {to})",
+  "shell.commaFix.more.one": "{count} more column",
+  "shell.commaFix.more.other": "{count} more columns",
 
   // DetectedSeparatorBadge
   "shell.separator.comma": "comma",

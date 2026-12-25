@@ -1309,6 +1309,7 @@ export function App() {
     setSepOverride,
     setCommaFixed,
     setCommaFixCount,
+    setCommaGuesses,
     setInjectionWarning,
     vis,
     updVis,
@@ -1585,6 +1586,7 @@ export function App() {
       const dc = fixDecimalCommas(text, effectiveSep);
       setCommaFixed(dc.commaFixed);
       setCommaFixCount(dc.count);
+      setCommaGuesses(dc.guesses);
       setRawText(dc.text);
       const { headers, data, injectionWarnings } = parseData(dc.text, effectiveSep);
       setInjectionWarning(injectionWarnings);
@@ -1650,7 +1652,15 @@ export function App() {
       updVis({ xStart: 0, xEnd: data.length, faceted: false, autoYRange: true });
       setStep("configure");
     },
-    [setCommaFixed, setCommaFixCount, setInjectionWarning, setStep, updVis, vis.discretePalette]
+    [
+      setCommaFixed,
+      setCommaFixCount,
+      setCommaGuesses,
+      setInjectionWarning,
+      setStep,
+      updVis,
+      vis.discretePalette,
+    ]
   );
   const handleFileLoad = useCallback(
     (text: string, name: string) => {

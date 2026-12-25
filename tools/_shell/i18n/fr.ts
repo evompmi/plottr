@@ -10,6 +10,11 @@ const fr: Record<ShellKey, string> = {
     "{count} valeur utilisait la virgule comme séparateur décimal (p. ex. « 0,5 » → « 0.5 »).",
   "shell.commaFix.detail.other":
     "{count} valeurs utilisaient la virgule comme séparateur décimal (p. ex. « 0,5 » → « 0.5 »).",
+  "shell.commaFix.check":
+    "Vérifiez ces colonnes, où la virgule pourrait aussi séparer les milliers : {list}. Si c’est le cas, retirez les virgules de vos données et rechargez-les.",
+  "shell.commaFix.guess": "{column} ({from} lu comme {to})",
+  "shell.commaFix.more.one": "{count} autre colonne",
+  "shell.commaFix.more.other": "{count} autres colonnes",
   "shell.separator.comma": "virgule",
   "shell.separator.semicolon": "point-virgule",
   "shell.separator.tab": "tabulation",

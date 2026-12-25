@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   groups, the sliders follow the screen in horizontal mode, and in facet mode they size each
   panel.
 
+### Changed
+
+- **The decimal-comma banner names the columns to check.** Columns whose commas could also be
+  thousands are listed with an example (`count (1,200 read as 1.2)`). Regression: 4 tests.
+
 ### Fixed
 
 - **Decimal commas with exactly three decimals are recognised.** `0,123` was taken for
